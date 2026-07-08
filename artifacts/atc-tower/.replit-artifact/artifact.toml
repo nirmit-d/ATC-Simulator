@@ -1,0 +1,27 @@
+kind = "web"
+previewPath = "/"
+title = "ATC Tower Trainer"
+version = "1.0.0"
+id = "artifacts/atc-tower"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 18848
+
+[services.development]
+run = "pnpm --filter @workspace/atc-tower run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/atc-tower", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/atc-tower/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "18848"
+BASE_PATH = "/"

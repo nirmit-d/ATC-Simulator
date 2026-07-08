@@ -1,0 +1,1 @@
+- [Wouter route params need validation](wouter-route-param-validation.md) — casting `useParams()` string values to a union type without checking membership lets bad URLs crash downstream lookups.
