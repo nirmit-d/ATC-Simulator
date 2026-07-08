@@ -9,6 +9,7 @@ import { Shell } from '@/components/layout/Shell';
 import Home from '@/pages/Home';
 import Quiz from '@/pages/Quiz';
 import Controller from '@/pages/Controller';
+import Leaderboard from '@/pages/Leaderboard';
 
 const queryClient = new QueryClient();
 
@@ -19,6 +20,7 @@ function Router() {
         <Route path="/" component={Home} />
         <Route path="/quiz/:difficulty" component={Quiz} />
         <Route path="/controller/:difficulty" component={Controller} />
+        <Route path="/leaderboard" component={Leaderboard} />
         <Route component={NotFound} />
       </Switch>
     </Shell>
