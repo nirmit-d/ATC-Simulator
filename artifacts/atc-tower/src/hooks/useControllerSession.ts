@@ -3,6 +3,8 @@ import { generateControllerScenario, controllerScore } from "@/game/controllerEn
 import { DIFFICULTY_CONFIG } from "@/game/quizEngine";
 import type { ControllerAnswerResult, ControllerScenario, Difficulty } from "@/game/types";
 import { useHighScores } from "@/hooks/useHighScores";
+import { usePlayerHandle } from "@/hooks/usePlayerHandle";
+import { useSubmitScore } from "@workspace/api-client-react";
 
 export type ControllerPhase = "playing" | "answered" | "gameover";
 
@@ -27,6 +29,8 @@ const TICK_MS = 100;
  */
 export function useControllerSession(difficulty: Difficulty) {
   const { recordScore, bestFor } = useHighScores();
+  const { handle } = usePlayerHandle();
+  const submitScore = useSubmitScore();
   const config = DIFFICULTY_CONFIG[difficulty];
 
   const [state, setState] = useState<ControllerSessionState>(() => {
@@ -135,8 +139,20 @@ export function useControllerSession(difficulty: Difficulty) {
         streak: state.bestStreak,
         date: new Date().toISOString(),
       });
+      if (handle) {
+        submitScore.mutate({
+          data: {
+            handle,
+            mode: "controller",
+            difficulty: state.difficulty,
+            score: state.score,
+            streak: state.bestStreak,
+          },
+        });
+      }
     }
-  }, [state.phase, state.difficulty, state.score, state.bestStreak, recordScore]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.phase, state.difficulty, state.score, state.bestStreak, recordScore, handle]);
 
   const restart = useCallback(() => {
     gameOverRecorded.current = false;

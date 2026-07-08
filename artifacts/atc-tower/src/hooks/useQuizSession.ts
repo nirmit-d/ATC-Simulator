@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { DIFFICULTY_CONFIG, generateQuizQuestion, scoreForAnswer } from "@/game/quizEngine";
 import type { Difficulty, QuizAnswerResult, QuizQuestion } from "@/game/types";
 import { useHighScores } from "@/hooks/useHighScores";
+import { usePlayerHandle } from "@/hooks/usePlayerHandle";
+import { useSubmitScore } from "@workspace/api-client-react";
 
 export type QuizPhase = "playing" | "answered" | "finished";
 
@@ -27,6 +29,8 @@ const TICK_MS = 100;
  */
 export function useQuizSession(difficulty: Difficulty) {
   const { recordScore, bestFor } = useHighScores();
+  const { handle } = usePlayerHandle();
+  const submitScore = useSubmitScore();
   const [state, setState] = useState<QuizSessionState>(() => ({
     phase: "playing",
     difficulty,
@@ -137,10 +141,16 @@ export function useQuizSession(difficulty: Difficulty) {
           streak: prev.bestStreak,
           date: new Date().toISOString(),
         });
+        if (handle) {
+          submitScore.mutate({
+            data: { handle, mode: "quiz", difficulty: prev.difficulty, score: prev.score, streak: prev.bestStreak },
+          });
+        }
       }
       return { ...prev, phase: "finished" };
     });
-  }, [clearTimer, recordScore]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [clearTimer, recordScore, handle]);
 
   // Initialize the ms remaining for the very first question on mount.
   useEffect(() => {
