@@ -10,7 +10,88 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: scores
+    description: Score and leaderboard operations
+  - name: chat
+    description: Tower frequency chat operations
 paths:
+  /leaderboard:
+    get:
+      operationId: getLeaderboard
+      tags: [scores]
+      summary: Get leaderboard
+      description: Returns the top scores for a given mode and difficulty
+      parameters:
+        - name: mode
+          in: query
+          required: true
+          schema:
+            $ref: "#/components/schemas/GameMode"
+        - name: difficulty
+          in: query
+          required: true
+          schema:
+            $ref: "#/components/schemas/GameDifficulty"
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 10
+      responses:
+        "200":
+          description: Top scores
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ScoreEntry"
+  /scores:
+    post:
+      operationId: submitScore
+      tags: [scores]
+      summary: Submit a score
+      description: Records a completed session's score to the global leaderboard
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ScoreInput"
+      responses:
+        "201":
+          description: Score recorded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScoreEntry"
+  /chat/messages:
+    get:
+      operationId: getRecentChatMessages
+      tags: [chat]
+      summary: Get recent chat messages
+      description: Returns the most recent messages from the global tower frequency chat
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 50
+      responses:
+        "200":
+          description: Recent chat messages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ChatMessageEntry"
   /healthz:
     get:
       operationId: healthCheck
@@ -33,4 +114,61 @@ components:
           type: string
       required:
         - status
+    GameMode:
+      type: string
+      enum: [quiz, controller]
+    GameDifficulty:
+      type: string
+      enum: [easy, medium, hard, nightmare]
+    ScoreInput:
+      type: object
+      required: [handle, mode, difficulty, score]
+      properties:
+        handle:
+          type: string
+          minLength: 1
+          maxLength: 24
+        mode:
+          $ref: "#/components/schemas/GameMode"
+        difficulty:
+          $ref: "#/components/schemas/GameDifficulty"
+        score:
+          type: integer
+          minimum: 0
+        streak:
+          type: integer
+          minimum: 0
+          default: 0
+    ScoreEntry:
+      type: object
+      required: [id, handle, mode, difficulty, score, streak, createdAt]
+      properties:
+        id:
+          type: integer
+        handle:
+          type: string
+        mode:
+          $ref: "#/components/schemas/GameMode"
+        difficulty:
+          $ref: "#/components/schemas/GameDifficulty"
+        score:
+          type: integer
+        streak:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+    ChatMessageEntry:
+      type: object
+      required: [id, handle, message, createdAt]
+      properties:
+        id:
+          type: integer
+        handle:
+          type: string
+        message:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
 
