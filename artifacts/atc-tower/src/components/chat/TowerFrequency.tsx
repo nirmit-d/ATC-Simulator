@@ -26,9 +26,19 @@ export function TowerFrequency({ isOpen, onClose }: { isOpen: boolean, onClose: 
 
     function connect() {
       if (isUnmounted) return;
-      const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
-      const host = window.location.host;
-      ws = new WebSocket(`${protocol}//${host}/api/ws/chat`);
+      // When VITE_API_BASE_URL is set (e.g. Vercel → Replit backend), derive
+      // the WebSocket URL from it. Otherwise fall back to same-origin /api path.
+      const apiBase = import.meta.env.VITE_API_BASE_URL as string | undefined;
+      let wsUrl: string;
+      if (apiBase) {
+        const httpUrl = apiBase.replace(/\/+$/, "");
+        const wsBase = httpUrl.replace(/^https?/, (s) => (s === "https" ? "wss" : "ws"));
+        wsUrl = `${wsBase}/ws/chat`;
+      } else {
+        const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
+        wsUrl = `${protocol}//${window.location.host}/api/ws/chat`;
+      }
+      ws = new WebSocket(wsUrl);
 
       ws.onopen = () => setConnected(true);
       ws.onclose = () => {
