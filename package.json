@@ -11,9 +11,13 @@
   },
   "private": true,
   "pnpm": {
+    "overrides": {
+      "esbuild": "^0.28.1"
+    },
     "peerDependencyRules": {
       "allowedVersions": {
-        "esbuild-plugin-pino>esbuild": "^0.28.1"
+        "esbuild-plugin-pino>esbuild": "^0.28.1",
+        "typescript>esbuild": "^0.28.1"
       }
     }
   },
