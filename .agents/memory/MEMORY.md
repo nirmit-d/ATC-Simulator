@@ -1,1 +1,3 @@
 - [Wouter route params need validation](wouter-route-param-validation.md) — casting `useParams()` string values to a union type without checking membership lets bad URLs crash downstream lookups.
+- [usePlayerHandle cross-instance sync](usePlayerHandle-sync.md) — hook must use module-level subscribers; storage events don't fire in the same tab, so two instances won't sync otherwise.
+- [Drizzle schema tsbuildinfo stale exports](drizzle-tsbuildinfo-stale.md) — after adding new DB schema files, delete tsbuildinfo + dist/*.d.ts and rebuild to avoid false "not exported" TS errors downstream.
